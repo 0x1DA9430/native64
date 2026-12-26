@@ -1,0 +1,9 @@
+* text=auto eol=lf
+experiments/**/raw/*.txt -text -diff
+experiments/**/prompts/*.txt -text
+experiments/**/evidence/*.txt -text -diff
+experiments/**/transcription/*.txt -text -diff
+*.png binary
+*.pbm binary
+*.ppm binary
+blog/index.html -diff linguist-generated
