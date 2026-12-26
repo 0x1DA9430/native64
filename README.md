@@ -104,3 +104,19 @@ for provenance, redactions and known transcription issues.
 - [OpenAI Codex](https://github.com/codex) helped run the experiments,
   wrote the validation scripts and tests, and prepared the interactive
   article and the de-identified archive.
+
+## License and citation
+
+| What you reuse | License |
+|---|---|
+| Code, tests, build tools and web interface | [MIT](LICENSE) |
+| Original article, documentation, figures, prompts and experiment archive | [CC BY 4.0](LICENSE-DATA) to the extent we hold rights |
+
+The same split applies to the offline article. External works are cited
+by link and excluded from these licenses. See [NOTICE](NOTICE) for details.
+
+For the research material, credit [0x1DA9430](https://github.com/0x1DA9430),
+link to [this repository](https://github.com/0x1DA9430/native64) and
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and indicate
+any changes. To cite the software, use [CITATION.cff](CITATION.cff).
+Include the commit hash so readers can reproduce the same checks.

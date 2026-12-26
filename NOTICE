@@ -1,0 +1,35 @@
+Native64 — Can an LLM write an image file?
+https://github.com/0x1DA9430/native64
+
+Software (MIT, see LICENSE)
+The Python, JavaScript and CSS code, HTML template structure, tests,
+Makefile, build configuration and code examples are covered by MIT.
+The software citation in CITATION.cff describes this component.
+
+Research material (CC BY 4.0, see LICENSE-DATA)
+The original article, documentation prose, figures, captions, prompts,
+results, measurements and experimental archive are offered under
+https://creativecommons.org/licenses/by/4.0/ to the extent that 0x1DA9430
+holds the applicable rights. This includes any licensable rights in the
+selection and arrangement of the data. No exclusive rights are claimed
+in individual facts, public domain elements or unprotectable model outputs.
+The same division applies inside the self-contained blog/index.html file.
+
+Suggested attribution
+“Native64: Can an LLM write an image file?” by 0x1DA9430 (2026).
+https://github.com/0x1DA9430/native64 — CC BY 4.0.
+Indicate any changes you make. The README describes AI assistance.
+
+External references
+The following works are cited by link. Their material is outside these
+licenses. The archive and article downloads contain only this project's
+experiments.
+
+- ArvidSU, Encode Bench
+  https://arvidsu.github.io/encode_bench/
+- a1371, Ask HN discussion on Base64 PNG output
+  https://news.ycombinator.com/item?id=33857851
+- Simon Willison, pelican SVG experiments
+  https://simonwillison.net/tags/pelican-riding-a-bicycle/
+
+Separately installed dependencies retain their own licenses.

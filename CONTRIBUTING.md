@@ -17,3 +17,9 @@ Write documentation, comments and commit messages in English. Use
 effect on published counts in the body. Exclude private logs, absolute
 paths, local settings, personal identifiers and authentication material.
 Check the author and committer identity before pushing.
+
+## Licensing
+
+Submit only material you have the right to contribute under the applicable
+[project license](NOTICE). Cite external work with links. Keep third-party
+datasets, prompts and images out of the repository and embedded downloads.

@@ -31,6 +31,8 @@ def images(page):
     assert page.locator('.stages tbody th').all_text_contents() == [
         'Coast 24', 'Coast 512', 'Coast 1,024']
     assert page.locator('#notes a[download]').count() == 2
+    assert page.locator('#code-license pre').text_content() == (HERE.parent/'LICENSE').read_text()
+    assert page.locator('a[rel=license]').get_attribute('href') == 'https://creativecommons.org/licenses/by/4.0/'
     assert page.locator('.story figure').count() == 14
     assert page.locator('.story figure b').all_text_contents() == [f'Fig. {i}' for i in range(1, 15)]
     assert page.locator('.scene-chart tfoot td').all_text_contents() == ['5/12','1/12','4/12','1/12','4/12','0/12']

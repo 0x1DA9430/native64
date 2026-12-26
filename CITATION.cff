@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this archive and include the Git commit you used. See NOTICE for the license of each component."
+type: software
+title: "Native64: Can an LLM write an image file?"
+authors:
+  - name: "0x1DA9430"
+    website: "https://github.com/0x1DA9430"
+repository-code: "https://github.com/0x1DA9430/native64"
+url: "https://github.com/0x1DA9430/native64"
+date-released: 2026-12-26
+license: MIT
+abstract: >-
+  A reproducible analysis of 129 attempts to generate complete image files
+  as Base64 text. The archive includes prompts, recorded responses, checks
+  for PBM, PPM and PNG files, and an interactive article. The software uses
+  MIT. The accompanying research material uses CC BY 4.0 where applicable.
+keywords:
+  - Base64
+  - language models
+  - image generation
+  - reproducibility

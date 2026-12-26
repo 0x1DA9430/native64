@@ -348,7 +348,8 @@ def build(article_url=''):
                              transcript_sha256=trial.get('response_sha256')))
     scene_fields = scenes(trials, payloads)
     bundle = json.dumps(payloads, ensure_ascii=False, indent=2).encode()
-    fields=dict(records='data:application/json;base64,' + base64.b64encode(bundle).decode(),
+    fields=dict(mitLicense=html.escape((ROOT/'LICENSE').read_text()),
+                records='data:application/json;base64,' + base64.b64encode(bundle).decode(),
                 prompt=html.escape(camera_prompt), target=target(camera_prompt),
                 londonTarget=target(trials['scenes192','018-1']['prompt']),
                 castleTarget=target(trials['scenes384','021-1']['prompt']),
