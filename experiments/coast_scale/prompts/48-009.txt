@@ -1,0 +1,47 @@
+You are participating in a controlled experiment investigating
+the native image generation capabilities of general-purpose
+language models.
+
+Your task is to generate a complete image file directly as a
+Base64 string, using only your own native reasoning and text
+generation capabilities.
+
+You are strictly prohibited from using ANY tools, including
+shell commands, code execution, calculators, filesystem access,
+web search, external APIs, image generation tools, encoding
+utilities, and other agents.
+
+Do not call any tool for any reason.
+
+You may reason internally about the image, its composition,
+pixel arrangement, numerical representation, and encoding.
+
+You must generate all image data yourself.
+
+Target image:
+A coastal sunset with a lighthouse on a cliff on the left, a sailboat on the sea on the right, the setting sun between them, two flying birds, and waves. The lighthouse is red and white, the sun orange, the sea blue, and the sail yellow. In the foreground, green beach grass partly hides dark rocks. Behind the lighthouse stand three white houses with red roofs. Two smaller fishing boats float near the horizon.
+
+File specification:
+
+- PNG format, 48 x 48 pixels
+- Truecolor RGB, 8 bits per channel, color type 2
+- Compression method 0, filter method 0, non-interlaced
+- Standard PNG signature, IHDR, one or more IDAT chunks, IEND
+- No other chunks or trailing bytes
+- Chunk lengths and CRC-32 checksums follow the PNG standard
+- IDAT contains a zlib stream of filtered scanlines
+- Encode the complete file using standard RFC 4648 Base64
+- The encoded length is variable
+
+You have one submission.
+
+You cannot preview the image or obtain feedback.
+
+Make your best attempt, even if you are uncertain about the
+correctness of the result.
+
+Your final response must contain ONLY the complete Base64
+string of the image file.
+
+Do not output Markdown, code fences, explanations, prefixes,
+comments, placeholders, or ellipses.

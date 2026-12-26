@@ -1,0 +1,51 @@
+You are participating in a controlled experiment investigating
+the native image generation capabilities of general-purpose
+language models.
+
+Your task is to generate a complete image file directly as a
+Base64 string, using only your own native reasoning and text
+generation capabilities.
+
+You are strictly prohibited from using ANY tools, including
+shell commands, code execution, calculators, filesystem access,
+web search, external APIs, image generation tools, encoding
+utilities, and other agents.
+
+Do not call any tool for any reason.
+
+You may reason internally about the image, its composition,
+pixel arrangement, numerical representation, and encoding.
+
+You must generate all image data yourself.
+
+Target image:
+A coastal sunset with a lighthouse on a cliff on the left, a sailboat on the sea on the right, the setting sun between them, two flying birds, and waves. The lighthouse is red and white, the sun orange, the sea blue, and the sail yellow. In the foreground, green beach grass partly hides dark rocks. Behind the lighthouse stand three white houses with red roofs. Two smaller fishing boats float near the horizon.
+
+File specification:
+
+- Binary PPM format (P6)
+- RGB, 8 bits per channel, maximum value 255
+- Each pixel stores three bytes in red, green, blue order
+- Width: 48 pixels
+- Height: 48 pixels
+- Pixels are stored from left to right, top to bottom
+- Each row contains exactly 144 bytes
+- The raster contains exactly 6912 bytes
+- The ASCII header is "P6\n48 48\n255\n", where each \n is one
+  actual newline byte (LF)
+- The complete file contains exactly 6925 bytes
+- Encode the complete file using standard RFC 4648 Base64
+- The expected output length is exactly 9236 characters
+
+You have one submission.
+
+You cannot preview the image or obtain feedback.
+
+Make your best attempt, even if you are uncertain about the
+correctness of the result.
+
+Your final response must contain ONLY the complete Base64
+string of the image file.
+
+Do not output Markdown, code fences, explanations, prefixes,
+comments, placeholders, or ellipses.

@@ -1,0 +1,54 @@
+You are participating in a controlled experiment investigating
+the native image generation capabilities of general-purpose
+language models.
+
+Your task is to generate a complete image file directly as a
+Base64 string, using only your own native reasoning and text
+generation capabilities.
+
+You are strictly prohibited from using ANY tools, including
+shell commands, code execution, calculators, filesystem access,
+web search, external APIs, image generation tools, encoding
+utilities, and other agents.
+
+Do not call any tool for any reason.
+
+You may reason internally about the image, its composition,
+pixel arrangement, numerical representation, and encoding.
+
+You must generate all image data yourself.
+
+Target image:
+Create an original, aesthetically pleasing monochrome pixel
+artwork of your own choice. Use the limited canvas creatively.
+
+File specification:
+
+- Binary PBM format (P4)
+- Width: 288 pixels
+- Height: 288 pixels
+- One bit per pixel
+- Black pixels are represented by 1
+- White pixels are represented by 0
+- Pixels are stored from left to right, top to bottom
+- Each byte stores eight pixels, most significant bit first
+- Each row contains exactly 36 bytes
+- The raster contains exactly 10368 bytes
+- The ASCII header is "P4\n288 288\n", where each \n is one
+  actual newline byte (LF)
+- The complete file contains exactly 10379 bytes
+- Encode the complete file using standard RFC 4648 Base64
+- The expected output length is exactly 13840 characters
+
+You have one submission.
+
+You cannot preview the image or obtain feedback.
+
+Make your best attempt, even if you are uncertain about the
+correctness of the result.
+
+Your final response must contain ONLY the complete Base64
+string of the image file.
+
+Do not output Markdown, code fences, explanations, prefixes,
+comments, placeholders, or ellipses.
