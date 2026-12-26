@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="We asked a language model to write entire image files as Base64. Try the exact prompt, inspect the bytes and decode a real answer.">
+<title>$ogTitle</title>
+<meta property="og:type" content="article">
+<meta property="og:title" content="$ogTitle">
+<meta property="og:description" content="$ogDescription">
+<meta property="og:image" content="$ogImage">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Can an LLM write an image file? A pixel sunset with a lighthouse and a yellow sail.">
+$ogUrl
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="$ogTitle">
+<meta name="twitter:description" content="$ogDescription">
+<meta name="twitter:image" content="$ogImage">
+<meta name="twitter:image:alt" content="A 60 × 60 pixel sunset from a Base64 transcript, beside the title “Can an LLM write an image file?”">
+<style>$style</style>
+</head>
+<body id="top">
+<header class="mast outer">
+<nav aria-label="In this article">
+  <a href="#setup">Setup</a>
+  <a href="#results">Results</a>
+  <a class="quiet" href="#notes">Data &amp; sources</a>
+</nav>
+<button type="button" data-open="article" class="share-entry" hidden aria-label="Share article">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/></svg>Share</button>
+</header>
+<main><article>
+<div class="hero outer">
+<div class="intro">
+<h1>Can an LLM<br>write an <em>image file?</em></h1>
+<p>We asked for a sunset. The reply was 14,420 characters of Base64. Decode it and you get this 60&nbsp;×&nbsp;60 image, down to the two tiny fishing boats.</p>
+<p class="downloads"><a id="text60" href="$sunset" download="sunset-60.txt">Model reply <span>TXT ↓</span></a><a href="$ppm" download="sunset-60.ppm">Decoded file <span>PPM ↓</span></a></p>
+</div>
+<figure class="cover">[[p6_search/015-3|A red lighthouse, orange sun, two fishing boats and a yellow sail.]]
+<figcaption><span>Coastal sunset · 60 × 60 · 1,489 colors</span>
+<button type="button" class="share-inline" hidden data-open="p6_search/015-3">Share image</button></figcaption></figure>
+</div>
+<div class="story">
+<div class="lead">
+<p>When you ask an LLM for an SVG of a sunset, it can write <code>&lt;circle&gt;</code> and let the browser work out which pixels belong to the sun. What if the reply has to contain the color of every single pixel, in order, inside a file you can open?</p>
+<p>We called the experiment <em>Native64</em>. We tried everything from a black circle to a <a href="#complex-scenes">Victorian street</a>. We got 28 valid files in our first 30 attempts. As we asked for bigger pictures and more detail, we learned how easily a picture can look right and still fail a file check.</p>
+</div>
+<section id="setup">
+<h2>What we gave the model</h2>
+<p>Each time, we asked for a single string of Base64, a way of writing binary data as ordinary text. Decoding that string had to give us the entire image file, ready to open.</p>
+<p>We requested GPT-6.3 Astra with <code>xhigh</code> reasoning. Each attempt started in a fresh context with no earlier answers. We banned tools in the prompt, gave no examples or feedback and allowed one submission. The platform left tools available, so we can’t independently verify that the model worked unaided.</p>
+<p>Take the camera from our first test. Here’s the exact description for trial 008-2.</p>
+<blockquote>$target</blockquote>
+<p>We asked for a 48 × 48 black-and-white image in binary PBM, a format simple enough to explain in one paragraph. The first nine bytes are <code>P4\n48 48\n</code>, with a line break at each <code>\n</code>. Then come 48 rows of pixels. Each bit encodes one pixel, black for 1 and white for 0. Read each byte from its highest bit to its lowest.</p>
+<p>We specified the file layout and expected length. The model had to encode the header and every pixel itself.</p>
+<details><summary>Full generation prompt · 008-2</summary><pre id="prompt">$prompt</pre></details>
+<h3>From 396 characters to a camera</h3>
+<p>Here’s the complete reply as we saved it. We’ve split it into columns for display. The <a href="$camera" download="camera-48.txt">downloadable transcript</a> is one continuous string.</p>
+<figure class="wide specimen">
+    <div class="demo" id="demo">
+     <div class="transcript">
+       <div class="filehead"><span>Header</span><code>$header</code></div>
+       <div class="lines">$rows</div>
+     </div>
+     <div class="viewer">
+       <div class="rowtitle">Row <output id="lineNum">16</output> <code id="rowCode">$line16</code></div>
+       <div class="camera" id="camera" role="slider" aria-orientation="vertical" tabindex="0" aria-valuemin="1" aria-valuemax="48" aria-valuenow="16" aria-label="Camera row" aria-describedby="caption1">
+         [[phase_01/008-2|Twin-lens camera]]
+         <span class="stripe"></span>
+       </div>
+     </div>
+    </div>
+    <div id="bytes"></div><figcaption><b>Fig. 1</b><span id="caption1">Read down each column. <span id="hint" hidden>Tap a row or move over the camera to inspect its six bytes below. Arrow keys work on the image too.</span> <button type="button" class="share-inline" hidden data-open="phase_01/008-2">Share camera</button></span></figcaption></figure>
+<h3>Why eight characters per row?</h3>
+<p>Base64 represents three bytes with four printable characters. The nine-byte header takes 12 characters. Each row is 48 bits, or six bytes, so it takes exactly eight characters. That neat alignment lets you read one row without decoding its neighbors.</p>
+<p class="formula"><span>12</span> + <span>48</span> × <span>8</span> = <strong>396</strong></p>
+<p>Try row 1. Eight A’s decode to six zero bytes, giving you a blank white line. Now move to row 16. You can pick out both knobs and the edges of the upper lens.</p>
+<h3>Decode it yourself</h3>
+<p>Save the transcript as <code>camera-48.txt</code>. This Python snippet reproduces the checks for this example. It uses the standard library to recover the file and Pillow to read the pixels.</p>
+<div class="snippet">
+<button type="button" id="copy-python" hidden aria-live="polite" aria-controls="python">
+<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2"/></svg>
+<span>Copy</span>
+</button>
+<pre id="python"><code>import base64
+from pathlib import Path
+from PIL import Image
+
+text = Path("camera-48.txt").read_bytes()
+data = base64.b64decode(text, validate=True)
+assert base64.b64encode(data) == text
+assert len(text) == 396
+assert data[:9] == b"P4\n48 48\n"
+assert len(data[9:]) == 48 * 6
+
+Path("camera.pbm").write_bytes(data)
+with Image.open("camera.pbm") as im:
+    im.load()
+    assert im.size == (48, 48)
+    im.save("camera.png")</code></pre>
+</div>
+<p>There’s deliberately no <code>.strip()</code>. Even a newline added by a text editor makes this test fail. We scored the first transcript as saved, with no repairs.</p>
+<h3>How we scored each attempt</h3>
+<p>We fixed the prompts and scoring rules before each series. A coordinating agent manually transcribed each visible reply and saved a SHA-256 hash of the copy. We counted a file as valid if the text decoded cleanly, the bytes matched the requested format and size, and a standard image reader could open it.</p>
+<p>We also wanted to know whether the image matched the request. The same agent reviewed each readable picture against the prompt. That was a subjective call by a single reviewer who already knew what to look for.</p>
+</section>
+<section id="results">
+<h2>What came back at 48 × 48?</h2>
+<p>The camera was one of ten prompts in our first test. We tried each three times, always at the same size and in the same format. Nine prompts named a subject. The tenth simply asked for original monochrome pixel art.</p>
+<figure class="wide">
+    <div class="contact">
+     [[phase_01/001-1|Circle]][[phase_01/002-3|Heart]][[phase_01/003-2|Smiley]]
+     [[phase_01/004-2|Fish]][[phase_01/005-1|Sitting cat]][[phase_01/006-1|House]]
+     [[phase_01/007-1|Sailboat]][[phase_01/008-1|Camera]][[phase_01/009-2|Bird]]
+     [[phase_01/010-1|Cat against a full moon]][[phase_01/010-2|Cat on a brick wall]][[phase_01/010-3|Cat and crescent moon]]
+    </div>
+    <figcaption><b>Fig. 2</b><span id="caption2">One example per assigned subject, followed by all three answers to the open-ended prompt.<span class="inspect-hint" hidden> Select any picture to copy it, save a large PNG or get the English post.</span></span></figcaption></figure>
+<p>Just two transcripts failed. One fish was two characters too long, and one sailboat was a character short. Neither decoded. The other <strong>28 of 30</strong> passed both the file and visual checks. Two circles even had identical transcripts.</p>
+<p class="cat-example">[[phase_01/005-2|A second sitting cat with pointed ears, whiskers and a curved tail]]We asked for a sitting cat in the fifth prompt. The cat here and the one in Fig. 2 came from separate attempts. What surprised us was the last prompt. Given a free choice, the model drew a cat and the moon all three times. Each file was different.</p>
+<h3>What happens if we make it bigger?</h3>
+<p>We kept the camera, sailboat and free-choice prompts. Each size got nine attempts. At 192 × 192, all nine files passed. We’d misstated the row length in one prompt, so the clean comparison is <strong>8/8 at 192, 4/9 at 288 and 4/9 at 384</strong>.</p>
+<figure class="wide">
+    <div class="plate three mono">
+     <div>[[phase_02/192-008-2|Camera with lens highlights]]<small>192 × 192</small></div>
+     <div>[[phase_02/288-010-2|Cat in a rocket]]<small>288 × 288</small></div>
+     <div>[[phase_02/384-007-3|Sailboat with four portholes]]<small>384 × 384</small></div>
+    </div>
+    <figcaption><b>Fig. 3</b><span id="caption3">Three successful files, shown at equal width. The labels give the actual pixel dimensions.</span></figcaption></figure>
+<p>The 384-pixel sailboat took 24,592 characters. A lot of them describe empty sky. What happens if we ask for a whole street at the same resolution?</p>
+</section>
+<section id="complex-scenes">
+<h2>How much fits in black and white?</h2>
+<p>Here’s what we asked for in London.</p>
+<blockquote>$londonTarget</blockquote>
+<p>We also asked for a Japanese mountain village, a coastal sunset and a medieval castle. We tried each scene three times at 384 × 384, then three more times at 192 × 192. We kept the descriptions and scoring checklists identical. Only the dimensions, byte counts and expected reply length changed in the prompts.</p>
+<p>At 384, the only picture we could open was the castle. At 192, <strong>all four scenes produced a readable picture</strong>. Here are the four files that also passed the format checks.</p>
+<figure class="scene-plate">
+  <div class="scene-grid">$scenePrints</div>
+  <figcaption><b>Fig. 4</b><span>All four valid 192 × 192 files. The fractions count requested details the reviewer could identify.<span class="inspect-hint" hidden> Select a picture to enlarge it and inspect the reply.</span></span></figcaption>
+</figure>
+<p>In London, you can pick out the spokes on the carriage wheels. In the village, follow the bridge across the stream and up the steps to the gate. We counted the speckled tree crowns as blossoms. You might read them differently.</p>
+<p>The two sunsets came from exactly the same prompt. Both squeeze in three houses, two birds and two distant boats. One fills the sun with black ink. The other leaves it white and draws rays around it.</p>
+<h3>Where did the other attempts go?</h3>
+<p>Halving each side leaves a quarter of the pixels. Both headers take 11 bytes, so the required reply drops from 24,592 to 6,160 characters. We got <strong>4 valid files in 12 attempts at 192, compared with 1 in 12 at 384</strong>. The counts include two requests at 192 that the platform rejected before we got a reply.</p>
+<figure class="chart scene-chart">
+  <table aria-describedby="caption5">
+    <thead><tr><th scope="col">Scene</th><th scope="col">192 × 192</th><th scope="col">384 × 384</th></tr></thead>
+    <tbody>$sceneTrials</tbody>
+    <tfoot>$sceneTotals</tfoot>
+  </table>
+  <div class="scene-legend">$sceneLegend</div>
+  <figcaption><b>Fig. 5</b><span id="caption5">Each group shows attempts 1, 2 and 3 in order. “All details” requires a valid file as well. Both columns include every scheduled attempt.<span class="inspect-hint" hidden> Select any mark to see what happened.</span></span></figcaption>
+</figure>
+<p>At 384, eleven transcripts failed strict Base64 decoding. In ten, we’d already spotted characters outside the alphabet before copying the full text. One village reply contained a Greek <code>Α</code> (U+0391). Can you tell it apart from a Latin <code>A</code> (U+0041)? Only the second belongs in Base64.</p>
+<p>At 192, ten attempts returned text and five of those decoded. The fifth picture explains why we ran a separate file check.</p>
+<h3>Why neither castle passed both checks</h3>
+<blockquote>$castleTarget</blockquote>
+<figure class="scene-plate">
+  <div class="scene-grid">$castles</div>
+  <figcaption><b>Fig. 6</b><span>Both castles at equal display width. The smaller file has one extra byte. The larger file passes every byte check. Neither passed both tests.</span></figcaption>
+</figure>
+<p>In the 192 × 192 picture, rows of trees run behind the towers. We counted all seven details. Both Pillow and ImageMagick opened the file, and its transcript had exactly 6,160 characters. So what went wrong?</p>
+<p>The last four Base64 characters can hold up to three bytes. A 4,619-byte file needs a final <code>=</code> for padding. This reply ended in <code>A</code> and decoded to <strong>4,620 bytes</strong>. We kept the extra byte and counted the file as invalid.</p>
+<p>On the 384 × 384 drawbridge, you can follow the planks all the way to the gate. But do a few trees in the foreground count as “a surrounding forest”? Our reviewer gave it six out of seven.</p>
+<p>That leaves us with four valid files that met the whole brief at 192, and none at 384. We ran the sizes in separate batches and found a copying error in another castle attempt. With only three tries per scene, we can’t say how much of the gap came from resolution alone.</p>
+</section>
+<section>
+<h2>Same scene, three file formats</h2>
+<p>What would it cost to add color to those sunsets? To compare file formats we used a simpler version of the coast. A lighthouse sits on a cliff on the left, a sailboat on the right, with a setting sun between them, two birds and waves. For color we specified a red-and-white lighthouse, an orange sun, blue water and a yellow sail.</p>
+<figure class="wide">
+    <div class="plate three">
+     <div>[[extension/001-1|Monochrome lighthouse and sailboat]]<small>PBM 24 × 24</small></div>
+     <div>[[extension/002-1|Detailed lighthouse with railing]]<small>PBM 96 × 96</small></div>
+     <div>[[extension/004-1|Orange sun and yellow sail]]<small>PNG 24 × 24</small></div>
+    </div>
+    <figcaption><b>Fig. 7</b><span id="caption7">From left to right, two PBMs and a PNG. Their replies took 108, 1,548 and 444 characters.</span></figcaption></figure>
+<p>At 24 × 24, the results depended on what we asked the model to write.</p>
+<ul>
+<li><strong>PBM, 3/3 valid.</strong> The black-and-white raster took 72 bytes. With the header that’s 81 bytes, or 108 Base64 characters.</li>
+<li><strong>PPM, 0/3 valid.</strong> Red, green and blue each take one byte per pixel. That’s 24 times the pixel data. Two replies hit the required 2,324 characters exactly, but both put <code>0x08</code> where the header needed a newline, <code>0x0A</code>. The third transcript was short.</li>
+<li><strong>PNG, 1/3 valid.</strong> The <a href="$png" download="sunset-24.png">successful PNG</a> compressed the same number of RGB pixels into a 331-byte file. It took just 444 characters, only 48 more than the monochrome camera.</li>
+</ul>
+<p>PNG saves space, but the model also has to produce a valid compressed stream and checksums for the chunks that carry it. We tried three more times at 512 × 512 and three at 1,024 × 1,024. No file passed. Here are two that Pillow could still open.</p>
+<figure class="pair">
+    <div class="plate two">
+     <div>[[png1024/006-2|Striped lighthouse and partial sun]]</div>
+     <div>[[png1024/006-3|Sky bands over black]]</div>
+    </div>
+    <figcaption><b>Fig. 8</b><span id="caption8">The two readable 1,024 × 1,024 PNGs. These are the pixels Pillow returned from the unmodified files.</span></figcaption></figure>
+<p>In the left file, 22 of 455 image-data chunks failed their checksum. Both files decompressed to more bytes than their dimensions allowed. If we’d counted every image that opened, we’d have reported two successes at 1,024.</p>
+</section>
+<section>
+<h2>Can we get the fishing boats right?</h2>
+<p>Here’s the full coastal scene from Fig. 4 with the color instructions included. The two little boats near the horizon gave us a useful way to judge how much detail survived at small sizes.</p>
+<blockquote>$coastTarget</blockquote>
+<p>With PNG, none of the 12 attempts across 24, 48, 96 and 512 pixels produced a readable picture. Three requests returned no text. That left us with no way to judge whether the model could draw the extra details.</p>
+<p>We switched back to uncompressed PPM. For the 60-pixel version the required header was <code>P6\n60 60\n255\n</code>. After that, every three bytes specify one RGB pixel, starting at the top left. At 60 × 60 that’s 10,813 bytes including the header. Base64 pads the last group to four characters, so the reply must contain exactly 4 × ceil(10,813 / 3) = 14,420 characters.</p>
+<details><summary>Full color prompt · 015-3</summary><pre>$colorPrompt</pre></details>
+<figure class="pair">
+    <div class="plate two">
+     <div>[[coast_p6/011-1|Small coastal scene with dark marks near horizon]]<small>24 × 24　·　8/9</small></div>
+     <div>[[coast_p6/012-3|Two distant boats with cabins]]<small>48 × 48　·　9/9</small></div>
+    </div>
+    <figcaption><b>Fig. 9</b><span id="caption9">Uncompressed PPM at two sizes. Both files passed. Look for a small boat on either side of the yellow sail.</span></figcaption></figure>
+<p>At 24 pixels all three files passed, but the reviewer could only identify eight of the nine requested features. The two dark marks near the horizon could be boats. Calling them fishing boats felt like a stretch. At 48 pixels the reviewer counted the small cabins and upright poles in the right image as enough evidence. That’s a subjective call you can disagree with without changing the file scores.</p>
+<h3>How we picked the next size</h3>
+<p>At 96 pixels we needed 36,884 characters. All three stored replies contained spaces. We had a passing size at 48 and a failing one at 96, so we tested the midpoint. If at least two of three files passed, we moved up. Otherwise we moved down. That gave us 72, then 60, then 54.</p>
+<figure class="chart">
+    <table aria-describedby="caption10">
+     <thead><tr><th scope="col">Size</th><th scope="col">Chars</th><th scope="col">Trials</th><th scope="col">Valid</th><th scope="col">All nine</th></tr></thead>
+     <tbody>$table</tbody>
+    </table>
+    <div class="legend"><span><i class="dot full"></i>All nine</span><span><i class="dot some"></i>Missing detail</span><span><i class="dot none"></i>Invalid file</span></div>
+    <figcaption><b>Fig. 10</b><span id="caption10">Each dot is one attempt. The final column counts valid files with all nine features.</span></figcaption></figure>
+<p>At 54, all three files passed and all nine features were visible. Compare how the three answers draw the reflection under the sun.</p>
+<figure class="wide">
+    <div class="plate three">
+      <div>[[p6_search/017-1|Curving reflection]]</div>
+      <div>[[p6_search/017-2|Broken reflection]]</div>
+      <div>[[p6_search/017-3|Horizontal lines of sunlight]]</div>
+    </div>
+    <figcaption><b>Fig. 11</b><span id="caption11">All three 54 × 54 replies took 11,684 characters. They used 180, 351 and 641 distinct RGB colors, respectively.</span></figcaption></figure>
+<p>At 60, one reply failed Base64 decoding. Here are the other two.</p>
+<figure class="pair">
+    <div class="plate two">
+      <div>[[p6_search/015-2|Pink sky over a blue sea]]<small>10,816 bytes</small></div>
+      <div>[[p6_search/015-3|Sunset with two tiny boats]]<small>10,813 bytes</small></div>
+    </div>
+    <figcaption><b>Fig. 12</b><span id="caption12">Two readable 60 × 60 PPM files, trials 015-2 and 015-3. The second is the image at the top of this post.</span></figcaption></figure>
+<p>Remember the <strong>10,813-byte</strong> requirement? Both Pillow and ImageMagick read both pictures. Only the one on the right passed. The other file had three extra bytes, enough for exactly one pixel.</p>
+</section>
+<section id="pixel-comparison">
+<h2><em>$areaRatio×</em> the pixels, $textRatio× the text</h2>
+<p>Here are the largest valid images we got in black and white and in color. The sailboat is $sideRatio times as wide and $sideRatio times as tall. At the same scale, the grid fits 36 whole sunsets. The shaded edges add another <strong>4.96 sunsets’ worth of pixels</strong>.</p>
+<figure class="pixel-pair">
+  <div class="pair-frames">
+    <div>
+      <div class="frame-title">Black &amp; white <span>PBM</span></div>
+      [[phase_02/384-007-3|Black-and-white sailboat, 384 by 384 pixels.]]
+    </div>
+    <div>
+      <div class="frame-title">Color <span>PPM</span></div>
+      <div class="pixel-grid" style="--cell: $gridCell%">
+        [[p6_search/015-3|Color sunset, 60 by 60 pixels. Each full grid cell is the size of this image at the original scale.]]
+      </div>
+    </div>
+  </div>
+  <div class="scale-control" hidden>
+    <button type="button" data-end="min">Same scale</button>
+    <input id="sunset-scale" type="range" min="1" max="$sideRatio" value="1" step="0.1" aria-label="Color image magnification" aria-describedby="scale-note">
+    <button type="button" data-end="max">Equal width</button>
+  </div>
+  <div id="scale-note"><span>Each grid cell is 60 × 60 pixels.</span><output for="sunset-scale">Color zoom 1×</output></div>
+  <table aria-label="Source images and format checks at each resolution">
+    <thead><tr><th scope="col">Source files</th><th scope="col">Sailboat</th><th scope="col">Sunset</th></tr></thead>
+    <tbody>$pairRows</tbody>
+  </table>
+  <figcaption><b>Fig. 13</b><span>The sailboat (384-007-3) and sunset (015-3) come from different tests. The counts cover the original three-prompt size test at 384 and the color coast at 60. The <a href="#complex-scenes">four complex scenes</a> were a separate test.</span></figcaption>
+</figure>
+<p>Why is the gap in text length so small? A single RGB pixel takes 24 bits. In the same space the black-and-white file stores 24 pixels. Divide $areaRatio by 24 and you get almost exactly the ratio of the two reply lengths. The headers and Base64 padding account for the small difference.</p>
+</section>
+<section>
+<h2>Where did the PNGs fail?</h2>
+<p>We asked for the same simple coastal scene at three sizes. Of nine replies, eight decoded to bytes. Pillow could open only three of those eight files. Just one passed every check.</p>
+<figure class="chart stages">
+    <table aria-describedby="caption14">
+     <thead><tr><th scope="col">PNG</th><th scope="col">Runs</th><th scope="col">Text</th><th scope="col">Bytes</th><th scope="col">Open</th><th scope="col">Valid</th></tr></thead>
+     <tbody>$pngCounts</tbody>
+    </table>
+    <figcaption><b>Fig. 14</b><span id="caption14">Each row follows three coastal PNG attempts through the checks. The number after Coast is the side length in pixels.</span></figcaption></figure>
+<p>The two largest images that Pillow opened both failed the stricter file checks. Counting readable images alone would have put 1,024 pixels ahead of 24, even though the only valid file was 24 pixels across.</p>
+</section>
+<section>
+<h2>What we’d change next time</h2>
+<p>We know we made at least one copying mistake. On the first 192 × 192 castle attempt, the coordinator copied an extra <code>E</code> at character 81. All 50 spot checks across the smaller scene test matched. They covered only 2.6% of the saved bytes and missed that character. We kept the first transcript for scoring. We don’t know whether the original would have passed.</p>
+<p>We also don’t know where the three extra bytes in the 60 × 60 sunset came from. Hashing preserves a record of what we saved, but it can’t tell us whether we copied it correctly.</p>
+<p>That matters for the search. One more valid file at 60 would have sent us <em>up</em> to 66 instead of down to 54. With three attempts per size and an uncertain transcription step, 54–60 is where this particular search stopped. We haven’t established a resolution limit.</p>
+<p>For a rerun we’d capture the response bytes directly, disable tools in the runtime and run more trials with the resolutions in random order. We’d also have people describe the images before showing them the prompt. It’s remarkably easy to see two fishing boats once you know to look for them.</p>
+<div class="coda"><span class="actual">[[p6_search/015-3|The sunset at native resolution]]</span>
+<p><span id="decoded" hidden>Your browser decoded this thumbnail directly from the <a href="#text60">14,420-character reply</a>. </span>The first 16 characters are <code>$first</code>. The entire scene fits in these 3,600 pixels.</p></div>
+</section></div></article></main>
+<footer id="notes" class="outer"><div class="footbody">
+<h2>Data and sources</h2>
+<p>We’ve grouped the experiments by question. We ran the two complex black-and-white series last, after the color tests. Across ten series we scheduled 129 attempts. Six returned no text. Of 123 transcripts, 84 decoded to bytes, 68 opened in Pillow, 64 passed the file checks and 59 also met the visual criteria.</p>
+<p>All runs are marked <code>UNVERIFIED</code>. Tools were forbidden by prompt but remained available, and the agents shared a filesystem. We requested <code>fork_turns="none"</code> on each generation agent. We saw no tool calls and had no complete trace or independent readback of the requested model settings.</p>
+<p>The JSON pairs each prompt with its first saved transcript. A null transcript means no reply arrived. Join it to the CSV using <code>study</code> and <code>id</code>.</p><p class="datafile"><a id="records" href="$records" download="native64-replies.json">Prompts &amp; replies <span>JSON ↓</span></a><a href="$csv" download="native64-129.csv">All attempts <span>CSV ↓</span></a></p>
+<ol>
+<li><a href="https://news.ycombinator.com/item?id=33857851">Ask HN: Get base64 PNG image out of ChatGPT</a>. An early attempt by a1371 in 2022.</li>
+<li>Simon Willison’s <a href="https://simonwillison.net/tags/pelican-riding-a-bicycle/">pelican riding a bicycle</a> tests explore the SVG version of this question.</li>
+<li>ArvidSU’s <a href="https://arvidsu.github.io/encode_bench/">Encode Bench</a> explores how language models read and write encoded data.</li>
+</ol></div>
+<div class="end"><a href="#top">Back to top ↑</a></div>
+</footer>
+<dialog id="trial" aria-labelledby="trial-title">
+  <div class="trial-heading">
+    <h2 id="trial-title"></h2>
+    <form method="dialog"><button aria-label="Close trial" autofocus>×</button></form>
+  </div>
+  <div class="trial-body">
+    <div id="trial-picture"></div>
+    <div class="trial-info">
+    <p class="trial-status"><strong id="trial-verdict"></strong><span id="trial-size"></span></p>
+    <div id="share-panel" hidden>
+      <div class="share-actions">
+        <button type="button" id="copy-image"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg>Copy image</button>
+        <button type="button" id="save-image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Download HD PNG</span></button>
+      </div>
+      <p id="export-size"></p>
+      <div class="post-label"><strong>English post</strong><button type="button" class="share-inline" id="copy-post">Copy post</button></div>
+      <p id="post-text"></p>
+      <button id="share-native" type="button" hidden>Share image and text…</button>
+      <p id="share-feedback" role="status" aria-live="polite"></p>
+    </div>
+    <div id="trial-record">
+    <p id="trial-note"></p>
+    <div id="trial-files" class="downloads"></div>
+    <details><summary>Full generation prompt</summary><pre id="trial-prompt"></pre></details>
+    <details id="trial-text"><summary>First saved transcript</summary><pre></pre></details>
+    </div>
+    <p class="trial-audit">Tool use unverified · No repairs or retries</p>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="posts">$shareData</script>
+<template id="article-cover"><img src="$cover" alt="Article cover with a pixel sunset" width="1200" height="630"></template>
+<script>$interaction</script><script>$shareScript</script></body></html>

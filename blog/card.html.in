@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Can an LLM write an image file?</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#faf9f5;color:#162338;width:1200px;height:630px;display:flex;
+      align-items:center;justify-content:space-between;padding:0 62px 0 66px;font-family:Arial,sans-serif}
+img {display:block;image-rendering:pixelated}
+main {width:565px;height:480px;display:flex;flex-direction:column;justify-content:space-between}
+header {font-size:28px;color:#576372;letter-spacing:-.5px}
+span {color:#bc421b}
+h1 {margin:0;font:bold 90px/1.01 "Nimbus Roman",serif;letter-spacing:-3.3px;text-wrap:balance}
+.subtitle {margin:0;border-top:2px solid #162338;padding-top:19px;font:24px/1.4 "Liberation Mono",monospace}
+.art {display:flex;align-items:center;justify-content:center;width:480px;height:480px}
+.art img {width:480px;height:480px}
+article {display:flex;flex-direction:column;gap:15px}
+</style>
+<main>
+  <header>An experiment in Base64</header>
+  <article><h1>Can an LLM<br>write an<br><span>image file?</span></h1></article>
+  <p class="subtitle">129 attempts · 3 file formats</p>
+</main>
+<div class="art"><img src="$src" alt="A coastal sunset"></div>
+</html>
