@@ -141,9 +141,16 @@ def verify_attempt(folder, a):
                     saved.convert('RGB').tobytes() == picture.convert('RGB').tobytes(), label)
     scores = a['visual']
     require(bool(scores) == readable, label + ' review')
-    hits = a.get('features') or a.get('elements') or {}
-    semantic = (valid and scores['recognizability'] >= 1 and scores['semantic_alignment'] == 2
-                and (a['task'] != '010' or scores['aesthetic_quality'] >= 1) and all(hits.values()))
+    semantic = valid and scores['recognizability'] >= 1
+    if folder.name in ('scenes192', 'scenes384'):
+        semantic = semantic and bool(a['features']) and all(a['features'].values())
+    else:
+        semantic = semantic and scores['semantic_alignment'] == 2
+        if folder.name in ('phase_01', 'phase_02') and a['task'] == '010':
+            semantic = semantic and scores['aesthetic_quality'] >= 1
+        if readable and folder.name in ('coast_p6', 'p6_search'):
+            require(len(a['elements']) == 9 and
+                    (scores['semantic_alignment'] == 2) == all(a['elements'].values()), label)
     require(semantic == a['semantic_success'], label + ' review rule')
 
 
