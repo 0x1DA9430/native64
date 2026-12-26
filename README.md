@@ -1,10 +1,12 @@
 # Can an LLM write an image file?
 
+**[Read the interactive article ↗](https://0x1da9430.github.io/native64/)**
+
 **Native64** is an experiment in asking a language model to return an entire
 image file as one Base64 string. We saved the first transcription of each
 reply and tested the bytes without repairs.
 
-[All 129 attempts](results/README.md) · [Protocol](docs/protocol.md) · [Data guide](docs/data.md) · [Interactive article](blog/README.md)
+[All 129 attempts](results/README.md) · [Protocol](docs/protocol.md) · [Data guide](docs/data.md) · [Offline article and build instructions](blog/README.md)
 
 | Victorian London | Japanese mountain village | Coastal sunset |
 |:---:|:---:|:---:|
