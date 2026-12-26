@@ -220,7 +220,7 @@ def copy_python(page):
     button.tap()
     assert button.inner_text().strip() == 'Copied!'
     page.evaluate("document.body.appendChild(document.createElement('textarea')).focus()")
-    page.keyboard.press('Control+v')
+    page.keyboard.press('ControlOrMeta+v')
     assert page.locator('textarea').input_value() == code
     page.evaluate("document.querySelector('textarea').remove()")
     page.evaluate("""Object.defineProperty(navigator, 'clipboard', {
