@@ -446,3 +446,16 @@ html:has(#trial[open]) {overflow:hidden}
 @media print {
   .share-entry:not([hidden]),.share-inline {display:none}
 }
+
+/* The follow-up has its own denominators and a separate transcript download. */
+.story .update-link,.story .follow-date {font-size:15px; color:var(--red); font-weight:600}
+.story .follow-date {border-top:1px solid var(--ink); padding-top:22px; margin:64px auto 8px}
+.story #pelican h2 {margin-top:0}
+.pelican-chart tbody :is(th,td) {padding-block:2px}
+.pelican-chart tbody tr:nth-child(4) {border-top:1px solid var(--ink)}
+.pelican-chart th:nth-child(3) {width:36%}
+#pelican-space {border-block:1px solid var(--rule); padding-block:6px}
+#pelican-space p {font-size:16px; line-height:1.65; margin-block:12px}
+#pelican-space img {max-width:384px; margin:16px auto}
+.excerpt {display:block; text-align:center; font-size:clamp(14px,3.7vw,20px)}
+.excerpt mark {display:inline-block; white-space:pre; background:#ffb794; outline:1px solid var(--red)}

@@ -21,27 +21,31 @@
   // Read the prompt and transcript only when the reader inspects an experiment.
   function record(key) {
     if (!records) {
-      const bytes = readData(get('records').getAttribute('href'));
-      records = new Map(JSON.parse(new TextDecoder().decode(bytes))
-        .map(row => [row.study + '/' + row.id, row]));
+      records = new Map();
+      for (const link of ['records', 'pelican-records']) {
+        const bytes = readData(get(link).getAttribute('href'));
+        for (const row of JSON.parse(new TextDecoder().decode(bytes))) {
+          records.set(row.study + '/' + row.id, row);
+        }
+      }
     }
     const {id, prompt, transcript, scene} = records.get(key);
     const item = posts[key];
-    const side = sources.get(key)?.width || key.split('/')[0].slice('scenes'.length);
-    const name = (item?.format || 'PBM').toLowerCase() + '-' + side + '-' + id;
+    const side = scene?.side || sources.get(key)?.width || key.split('/')[0].slice('scenes'.length);
+    const name = scene?.format ? 'pelican-' + id : (item?.format || 'PBM').toLowerCase() + '-' + side + '-' + id;
     const number = value => value.toLocaleString('en-US');
     field('title').textContent = (scene?.title || item.title) + ' · ' + side + ' × ' + side + ' · ' + id;
     field('note').textContent = scene?.note || '';
     field('verdict').textContent = scene?.verdict || (item.valid ? 'Valid file' : 'File check failed');
     field('verdict').className = scene?.state || (item.valid ? 'pass' : 'fail');
     const stats = [];
-    if (item) stats.push(item.format);
+    if (scene?.format || item) stats.push(scene?.format || item.format);
     if (transcript !== null) stats.push(number(scene?.characters ?? item.chars) + ' characters');
     if (scene?.bytes) stats.push(number(scene.bytes) + ' bytes');
     if (scene?.features) {
       const hits = Object.values(scene.features);
       stats.push(hits.filter(Boolean).length + '/' + hits.length + ' details');
-    } else if (scene) {
+    } else if (scene && scene.characters !== scene.expected) {
       stats.push(number(scene.expected) + ' characters requested');
     }
     field('size').textContent = stats.join(' · ');
@@ -59,8 +63,11 @@
     if (transcript !== null) {
       download('Transcript TXT ↓', '.txt', 'data:text/plain;charset=utf-8,' + encodeURIComponent(transcript));
     }
-    if (scene?.bytes) {
-      download('Original PBM ↓', '.pbm', 'data:image/x-portable-bitmap;base64,' + transcript);
+    if (scene?.bytes && scene.state !== 'fail') {
+      const fmt = scene.format || 'PBM';
+      const mime = fmt === 'PPM' ? 'pixmap' : 'bitmap';
+      download('Original ' + fmt + ' ↓', '.' + fmt.toLowerCase(),
+        'data:image/x-portable-' + mime + ';base64,' + transcript);
     }
   }
 
@@ -213,6 +220,9 @@
     const key = image.dataset.id;
     if (!sources.has(key)) sources.set(key, image.cloneNode());
     if (!image.closest('.scene-print, #camera')) clickable(image, key);
+  }
+  for (const image of get('other-pelicans').content.querySelectorAll('img[data-id]')) {
+    sources.set(image.dataset.id, document.importNode(image, false));
   }
   // The row inspector keeps its drag controls. Its own button is in the caption.
   const miniature = document.querySelector('.actual canvas');

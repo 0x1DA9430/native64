@@ -22,7 +22,8 @@ def verify_png(data, key):
         assert data == COVER
         return
     study, trial = key.split('/')
-    source = HERE.parent / 'experiments' / study / 'previews' / (trial + '.png')
+    root = HERE.parent / ('followups' if study == 'pelican' else 'experiments')
+    source = root / study / 'previews' / (trial + '.png')
     with Image.open(source) as original, Image.open(BytesIO(data)) as saved:
         k = (2048 + original.width - 1) // original.width
         assert saved.format == 'PNG' and saved.size == (original.width*k, original.height*k)
@@ -48,6 +49,8 @@ def controls(page, exports):
     for key, (name, title, post) in POSTS.items():
         if key == 'article':
             selector = '.share-entry'
+        elif key.startswith(('pelican/ppm54_', 'pelican/ppm60_')):
+            selector = f'[data-trial="{key}"]'
         elif key == 'phase_01/008-2':
             selector = f'[data-open="{key}"]'
         else:
@@ -119,12 +122,12 @@ def write_exports(path, exports):
                    'Four files opened but failed validation. Their captions describe the failures.\n'
                    'All submissions have unverified tool use. See the article for the protocol.\n')
     with ZipFile(path) as z:
-        assert z.testzip() is None and len(z.namelist()) == 73
+        assert z.testzip() is None and len(z.namelist()) == 2 * len(POSTS) + 1
 
 
 def test(path=None):
     exports = {}
-    assert len(POSTS) == 36 and Image.open(BytesIO(COVER)).size == (1200,630)
+    assert len(POSTS) == 45 and Image.open(BytesIO(COVER)).size == (1200,630)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
         page = browser.new_page(offline=True, has_touch=True, permissions=['clipboard-read','clipboard-write'])
@@ -141,7 +144,7 @@ def test(path=None):
         assert not errors and requests == [LOOPBACK], (errors, requests)
     if path:
         write_exports(path, exports)
-    print('OK: cover, 35 pixel-exact PNGs, offline clipboard, denied permissions, simulated share sheet.')
+    print('OK: cover, 44 pixel-exact PNGs, offline clipboard, denied permissions, simulated share sheet.')
 
 
 if __name__ == '__main__':

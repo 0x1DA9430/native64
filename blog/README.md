@@ -33,11 +33,16 @@ python blog/test_sharing.py
 ```
 
 The tests run offline with a separate browser profile. They check 16 viewport
-widths, 24 scene records, keyboard and touch behavior, a real clipboard
-round trip, denied permissions, a simulated share sheet and all 35 enlarged
+widths, 24 scene records, 21 pelican records, keyboard and touch behavior, a real clipboard
+round trip, denied permissions, a simulated share sheet and all 44 enlarged
 PNGs. Add `--zip share-kit.zip` to the last command to export the verified
-files and captions. To typeset the cover again, run `python blog/cover.py`
-before building. Font substitutions can change the cover.
+files and captions. The checked-in cat cover matches the live social card.
+The optional `blog/cover.py` renders the earlier sunset design and would
+replace that card.
+
+For Pages, build with `python blog/build.py --article-url https://0x1da9430.github.io/native64/`
+and publish the resulting `index.html` alongside the checked-in `og.png`.
+Rebuild without the flag to restore the portable repository edition.
 
 ## Further reading
 

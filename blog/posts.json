@@ -34,5 +34,14 @@
   "p6_search/017-1": ["curved-light", "A curved reflection", "We asked for the same 54 × 54 sunset three times. All three files passed. This one drew a curved reflection using a palette of 180 colors across the scene."],
   "p6_search/017-2": ["broken-light", "A broken reflection", "We got three different sunsets from the same prompt. Each reply took 11,684 Base64 characters. This one used 351 colors. Look at the broken reflection."],
   "p6_search/017-3": ["lines-of-light", "Lines of sunlight", "Three LLM replies, each exactly 11,684 Base64 characters long. This 54 × 54 sunset used 641 colors and drew the reflection in horizontal lines."],
-  "p6_search/015-2": ["extra-pixel", "One pixel too many", "Two image readers opened this 60 × 60 color sunset. The file still failed our test. Its 10,816 bytes include three extra bytes, exactly enough for one more RGB pixel."]
+  "p6_search/015-2": ["extra-pixel", "One pixel too many", "Two image readers opened this 60 × 60 color sunset. The file still failed our test. Its 10,816 bytes include three extra bytes, exactly enough for one more RGB pixel."],
+  "pelican/pbm288_1": ["paired-rows", "The monochrome pelican", "This pelican came from 13,840 Base64 characters. Inside the border of the 288 × 288 image, every pair of rows repeats."],
+  "pelican/ppm54_2": ["pelican-scarf", "A scarf in the wind", "We asked for a pelican riding a bicycle. This 54 × 54 reply added a red scarf, spokes and pedals at different heights."],
+  "pelican/ppm54_3": ["pelican-cap", "A red cap at 54 pixels", "A red cap, a scarf and a hooked bill. This entire 54 × 54 color file took 11,684 characters of Base64."],
+  "pelican/ppm60_1": ["pelican-sunset", "A ride at sunset", "A pelican rides past the setting sun. This 60 × 60 color image took exactly as many Base64 characters as our coastal sunset, 14,420."],
+  "pelican/ppm60_2": ["pelican-sailboat", "A sailboat behind the bicycle", "We asked for a pelican riding a bicycle. The model found room for a sailboat too. The whole 60 × 60 image file took 14,420 Base64 characters."],
+  "pelican/ppm72_1": ["pelican-coast", "A pelican on the coast", "Three tries at a 72 × 72 coastal sunset gave us no valid files. Three tries at a pelican on a bicycle gave us three. Both subjects required 20,756 Base64 characters per file."],
+  "pelican/ppm72_2": ["pelican-hands-free", "Riding hands-free", "The wing stops short of the handlebars. Would you count this as riding a bicycle? We did. This 72 × 72 file passed every byte check."],
+  "pelican/ppm72_3": ["pelican-red", "A red bicycle and a matching cap", "Three replies drew red bicycles. Two added red scarves. This one gave the pelican a matching cap. Each 72 × 72 file took 20,756 characters."],
+  "pelican/ppm96_3": ["pelican-96", "A pelican in 36,884 characters", "One 36,884-character Base64 reply decoded to a 13-byte PPM header and 9,216 RGB pixels. Look at the pale blue spokes on the red bicycle."]
 }

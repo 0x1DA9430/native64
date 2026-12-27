@@ -46,6 +46,7 @@ $ogUrl
 <div class="lead">
 <p>When you ask an LLM for an SVG of a sunset, it can write <code>&lt;circle&gt;</code> and let the browser work out which pixels belong to the sun. What if the reply has to contain the color of every single pixel, in order, inside a file you can open?</p>
 <p>We called the experiment <em>Native64</em>. We tried everything from a black circle to a <a href="#complex-scenes">Victorian street</a>. We got 28 valid files in our first 30 attempts. As we asked for bigger pictures and more detail, we learned how easily a picture can look right and still fail a file check.</p>
+<p class="update-link"><a href="#pelican">Follow-up · A pelican in 36,884 characters ↓</a></p>
 </div>
 <section id="setup">
 <h2>What we gave the model</h2>
@@ -134,7 +135,7 @@ with Image.open("camera.pbm") as im:
 <h2>How much fits in black and white?</h2>
 <p>Here’s what we asked for in London.</p>
 <blockquote>$londonTarget</blockquote>
-<p>We also asked for a Japanese mountain village, a coastal sunset and a medieval castle. We tried each scene three times each at 192 × 192 and 384 × 384. We kept the descriptions and scoring checklists identical. Only the dimensions, byte counts and expected reply length changed in the prompts.</p>
+<p>We also asked for a Japanese mountain village, a coastal sunset and a medieval castle. We tried each scene three times at 192 × 192 and three times at 384 × 384. We kept the descriptions and scoring checklists identical. Only the dimensions, byte counts and expected reply length changed in the prompts.</p>
 <p>At 384, the only picture we could open was the castle. At 192, <strong>all four scenes produced a readable picture</strong>. Here are the four files that also passed the format checks.</p>
 <figure class="scene-plate">
   <div class="scene-grid">$scenePrints</div>
@@ -233,7 +234,7 @@ with Image.open("camera.pbm") as im:
 </section>
 <section id="pixel-comparison">
 <h2><em>$areaRatio×</em> the pixels, $textRatio× the text</h2>
-<p>Here are the largest valid images we got in black and white and in color. The sailboat is $sideRatio times as wide and $sideRatio times as tall. At the same scale, the grid fits 36 whole sunsets. The shaded edges add another <strong>4.96 sunsets’ worth of pixels</strong>.</p>
+<p>Here are the largest valid black-and-white and color images from the original 129 attempts. The sailboat is $sideRatio times as wide and $sideRatio times as tall. At the same scale, the grid fits 36 whole sunsets. The shaded edges add another <strong>4.96 sunsets’ worth of pixels</strong>.</p>
 <figure class="pixel-pair">
   <div class="pair-frames">
     <div>
@@ -280,12 +281,53 @@ with Image.open("camera.pbm") as im:
 <p>For a rerun we’d capture the response bytes directly, disable tools in the runtime and run more trials with the resolutions in random order. We’d also have people describe the images before showing them the prompt. It’s remarkably easy to see two fishing boats once you know to look for them.</p>
 <div class="coda"><span class="actual">[[p6_search/015-3|The sunset at native resolution]]</span>
 <p><span id="decoded" hidden>Your browser decoded this thumbnail directly from the <a href="#text60">14,420-character reply</a>. </span>The first 16 characters are <code>$first</code>. The entire scene fits in these 3,600 pixels.</p></div>
+</section>
+<section id="pelican">
+<p class="follow-date">Follow-up · December 27, 2026</p>
+<h2>A pelican in 36,884 characters</h2>
+<p>At 72 × 72, all three color sunsets failed the file checks. What else could we fit in the same 20,756 characters? We borrowed the subject of <a href="https://simonwillison.net/tags/pelican-riding-a-bicycle/">Simon Willison’s SVG test</a> and asked for a PPM file. Here’s the entire visual brief.</p>
+<blockquote>$pelicanBrief</blockquote>
+<figure class="wide">
+  <div class="plate three">
+    <div>[[pelican/ppm72_1|A white pelican grips the handlebars of a red bicycle. Two birds fly overhead.]]</div>
+    <div>[[pelican/ppm72_2|A red scarf streams behind a pelican riding with its wings tucked in.]]</div>
+    <div>[[pelican/ppm72_3|A pelican in a red cap and scarf pedals beside the sea.]]</div>
+  </div>
+  <figcaption><b>Fig. 15</b><span>All three 72 × 72 replies, in order. Each decoded to exactly 15,565 bytes and passed every file check.</span></figcaption>
+</figure>
+<p>All three drew red bicycles. Two gave the rider a red scarf. Look at the middle bird’s wing. It stops well short of the handlebars. We counted that as riding. We left the technique up to the bird.</p>
+<p>We tried color again at 96 × 96. Two replies contained spaces. The third ran to exactly <strong>36,884 characters</strong>. It gave us 9,216 RGB pixels and a 13-byte header, down to the last byte.</p>
+<figure class="pair">
+  <div class="plate two">
+    <div>[[pelican/pbm288_1|A black-and-white pelican above two spoked wheels, framed by a patterned border.]]<small>288 × 288 PBM · 13,840 chars</small></div>
+    <div>[[pelican/ppm96_3|A pelican with a yellow bill rides a red bike with pale blue spokes.]]<small>96 × 96 PPM · 36,884 chars</small></div>
+  </div>
+  <figcaption><b>Fig. 16</b><span>The largest valid pelican in each format, shown at equal widths. The bird on the left occupies a canvas with nine times as many pixels.</span></figcaption>
+</figure>
+<p>How much detail did those extra pixels buy us? We set aside the outer 20 columns on each side of the black-and-white image to avoid the border. Then we compared rows 1 and 2, rows 3 and 4, and so on. <strong>All 144 pairs matched pixel for pixel.</strong></p>
+<p>This time we saved each agent’s first final answer directly from the session record. That removed the manual copying step. We also changed the subject and ran only three attempts per size, so we can’t tell what accounts for the difference at 72 pixels.</p>
+<figure class="chart pelican-chart">
+  <table aria-describedby="caption17">
+    <thead><tr><th scope="col">File</th><th scope="col">Chars</th><th scope="col">Attempts</th><th scope="col">Valid</th></tr></thead>
+    <tbody>$pelicanRows</tbody>
+  </table>
+  <figcaption><b>Fig. 17</b><span id="caption17">These 21 attempts are separate from the original 129. Ticks show valid files and crosses show failures. All nine valid files showed a pelican riding a bicycle in our review.<span class="inspect-hint" hidden> Select any mark to inspect the reply.</span></span></figcaption>
+</figure>
+<details id="pelican-space">
+  <summary>What did one space cost us at 384 × 384?</summary>
+  <p>Character 10,651 of the second reply was a space. The strict decoder stopped there. The highlighted gap below is the one character we skipped to see what the rest of the string contained.</p>
+  <code class="excerpt">$beforeSpace<mark> </mark>$afterSpace</code>
+  <img src="$spacePreview" alt="Diagnostic only. A pelican pedals a bicycle with the sun behind it and birds overhead." width="384" height="384">
+  <p>Diagnostic only. This file still counts as a failure. Across the 21 replies, ignoring whitespace would let five more files pass.</p>
+</details>
+<p class="datafile"><a id="pelican-records" href="$pelicanRecords" download="native64-pelican-21.json">Prompts and all 21 replies <span>JSON ↓</span></a><a href="https://github.com/0x1DA9430/native64/tree/main/followups/pelican">Method and files ↗</a></p>
+<template id="other-pelicans">$otherPelicans</template>
 </section></div></article></main>
 <footer id="notes" class="outer"><div class="footbody">
 <h2>Data and sources</h2>
-<p>We’ve grouped the experiments by question. We ran the two complex black-and-white series last, after the color tests. Across ten series we scheduled 129 attempts. Six returned no text. Of 123 transcripts, 84 decoded to bytes, 68 opened in Pillow, 64 passed the file checks and 59 also met the visual criteria.</p>
+<p>We’ve grouped the experiments by question. The original study ended with the two complex black-and-white series. Of the 129 attempts in that study, six returned no text. Of 123 transcripts, 84 decoded to bytes, 68 opened in Pillow, 64 passed the file checks and 59 also met the visual criteria. The <a href="#pelican">21 pelican attempts</a> have a separate download above.</p>
 <p>All runs are marked <code>UNVERIFIED</code>. Tools were forbidden by prompt but remained available, and the agents shared a filesystem. We requested <code>fork_turns="none"</code> on each generation agent. We saw no tool calls and had no complete trace or independent readback of the requested model settings.</p>
-<p>The JSON pairs each prompt with its first saved transcript. A null transcript means no reply arrived. Join it to the CSV using <code>study</code> and <code>id</code>.</p><p class="datafile"><a id="records" href="$records" download="native64-replies.json">Prompts &amp; replies <span>JSON ↓</span></a><a href="$csv" download="native64-129.csv">All attempts <span>CSV ↓</span></a></p>
+<p>For the original 129 attempts, the JSON pairs each prompt with its first saved transcript. A null transcript means no reply arrived. Join it to the CSV using <code>study</code> and <code>id</code>.</p><p class="datafile"><a id="records" href="$records" download="native64-replies.json">Prompts &amp; replies <span>JSON ↓</span></a><a href="$csv" download="native64-129.csv">Original 129 <span>CSV ↓</span></a></p>
 <ol>
 <li><a href="https://news.ycombinator.com/item?id=33857851">Ask HN: Get base64 PNG image out of ChatGPT</a>. An early attempt by a1371 in 2022.</li>
 <li>Simon Willison’s <a href="https://simonwillison.net/tags/pelican-riding-a-bicycle/">pelican riding a bicycle</a> tests explore the SVG version of this question.</li>
@@ -327,5 +369,5 @@ with Image.open("camera.pbm") as im:
   </div>
 </dialog>
 <script type="application/json" id="posts">$shareData</script>
-<template id="article-cover"><img src="$cover" alt="Article cover with a pixel sunset" width="1200" height="630"></template>
+<template id="article-cover"><img src="$cover" alt="Black-and-white pixel cat framed by Base64 text" width="1200" height="630"></template>
 <script>$interaction</script><script>$shareScript</script></body></html>

@@ -7,6 +7,7 @@ import html
 import json
 from pathlib import Path
 import re
+import sys
 from string import Template
 from urllib.parse import urljoin, urlsplit
 
@@ -15,6 +16,9 @@ from PIL import Image
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 EXP = ROOT / 'experiments'
+sys.path.insert(0, str(ROOT / 'scripts'))
+from verify_pelican import COUNTS, ROOT as PELICANS, verify_pelicans
+
 STUDIES = ('phase_01','phase_02','extension','png1024','coast512','coast_scale','coast_p6','p6_search',
            'scenes384','scenes192')
 # Capture qualifications from the two incident logs. All measurements use the first copy.
@@ -125,7 +129,7 @@ def uri(path,mime):
 
 def picture(study,k,alt):
     # Only archived, native-size previews enter the page. CSS handles magnification.
-    path = EXP/study/'previews'/(k+'.png')
+    path = (PELICANS if study == 'pelican' else EXP/study) / 'previews' / (k+'.png')
     with Image.open(path) as im:
         side = im.width
     return (f'<img src="{uri(path,"image/png")}" alt="{html.escape(alt)}" '
@@ -297,6 +301,64 @@ def scenes(trials, payloads):
                 sceneTotals=''.join(totals), sceneLegend=legend)
 
 
+def pelican_fields():
+    """Keep the follow-up download and its scoring separate from the 129 records."""
+    records, preview_rows, extra, table = [], [], [], []
+    attempts = verify_pelicans()
+    brief, = {r['prompt'].split('Target image: ')[1].split(' File:')[0] for r in attempts}
+    for group in COUNTS:
+        group_rows = [r for r in attempts if r['group'] == group]
+        marks = []
+        for r in group_rows:
+            key = r['key']
+            fmt, n, raw = r['fmt'], r['n'], r['transcript']
+            state = 'pass' if r['valid'] else 'fail'
+            note = ''
+            if r['valid']:
+                verdict = 'Valid file'
+                note = ('The wing stops short of the handlebars. We counted the bird as riding.'
+                        if not r['review']['wing_to_bar'] else
+                        'The reviewer identified the bill and pouch, bicycle frame, two wheels and riding pose.')
+                preview_rows.append(dict(study='pelican', id=key, characters=r['chars'],
+                                         format=fmt, strict_file=True, pillow_readable=True))
+                if fmt == 'PPM' and n < 72:
+                    extra.append(picture('pelican', key, f'Pelican riding a bicycle, {n} pixels, attempt {r["slot"]}'))
+            elif r['bytes'] is not None:
+                verdict = 'Invalid header'
+                assert key == 'ppm54_1' and base64.b64decode(raw)[12] == 8
+                note = 'The file has the right byte count. Its header ends with 0x08 where it needs a line feed (0x0A).'
+            else:
+                verdict = 'Base64 failed'
+                bad = re.search('[^A-Za-z0-9+/=]', raw)
+                note = (f'The first character outside the Base64 alphabet is U+{ord(bad[0]):04X} '
+                        f'at position {bad.start()+1:,}.')
+                if r['whitespace_only']:
+                    count = raw.count(' ')
+                    label = 'one space' if count == 1 else f'{count} spaces'
+                    note += f' Ignoring {label} yields a valid file. We scored the original as a failure.'
+            scene = dict(title='Pelican', format=fmt, side=n, state=state, verdict=verdict,
+                         note=note, characters=r['chars'], expected=r['expected_chars'], bytes=r['bytes'])
+            records.append(dict(study='pelican', id=key, prompt=r['prompt'], transcript=raw,
+                                audit=r['tool_use'], prompt_sha256=r['prompt_sha256'],
+                                transcript_sha256=r['raw_sha256'], scene=scene, review=r['review']))
+            label = f'{fmt} {n}, attempt {r["slot"]}, {verdict}'
+            marks.append(f'<button type="button" data-trial="pelican/{key}" disabled '
+                         f'aria-label="{label}" aria-haspopup="dialog">'
+                         f'<span class="mark {state}">{SCENE_MARKS[state][0]}</span></button>')
+        first = group_rows[0]
+        table.append(f'<tr><th scope="row">{first["fmt"]} {first["n"]}</th>'
+                     f'<td>{first["expected_chars"]:,}</td><td><div class="marks">{"".join(marks)}</div></td>'
+                     f'<td>{sum(r["valid"] for r in group_rows)}/3</td></tr>')
+    reply = next(r['transcript'] for r in attempts if r['key'] == 'pbm384_2')
+    bundle = json.dumps(records, ensure_ascii=False, indent=2).encode()
+    fields = dict(pelicanBrief=html.escape(brief), pelicanRows=''.join(table),
+                  otherPelicans=''.join(extra), beforeSpace=reply[10638:10650],
+                  afterSpace=reply[10651:10663],
+                  spacePreview=uri(PELICANS/'diagnostics/pbm384_2-whitespace.png', 'image/png'),
+                  pelicanRecords='data:application/json;base64,' + base64.b64encode(bundle).decode())
+    return fields, preview_rows
+
+
 def share_fields(rows, article_url):
     if article_url:
         address = urlsplit(article_url)
@@ -365,16 +427,18 @@ def build(article_url=''):
                 png=uri(EXP/'extension/decoded/004-1.png','image/png'),
                 csv=uri(HERE/'measurements.csv','text/csv'))
     page=(HERE/'article.html.in').read_text()
-    page=re.sub(r'\[\[([a-z0-9_]+)/([0-9-]+)\|([^\]]+)\]\]',lambda m:picture(*m.groups()),page)
+    page=re.sub(r'\[\[([a-z0-9_]+)/([a-z0-9_-]+)\|([^\]]+)\]\]',lambda m:picture(*m.groups()),page)
     assert '[[' not in page
     fields.update(pixel_comparison(observations))
     fields.update(scene_fields)
-    fields.update(share_fields(observations, article_url))
+    follow_up, pelican_images = pelican_fields()
+    fields.update(follow_up)
+    fields.update(share_fields(observations + pelican_images, article_url))
     page=Template(page).substitute(fields)
     keys = set(re.findall(r'<img [^>]*data-id="([^"]+)"',page))
     assert keys | {'article'} == json.loads(fields['shareData']).keys()
     (HERE/'index.html').write_text(page)
-    print('Verified all frozen checksums, 129 records and 68 decoded previews. Built',len(page.encode()),'bytes.')
+    print('Verified all frozen checksums, 129 original records, 68 original previews and 21 pelican attempts. Built',len(page.encode()),'bytes.')
 
 
 if __name__=='__main__':

@@ -6,7 +6,7 @@
 image file as one Base64 string. We saved the first transcription of each
 reply and tested the bytes without repairs.
 
-[All 129 attempts](results/README.md) · [Protocol](docs/protocol.md) · [Data guide](docs/data.md) · [Offline article and build instructions](blog/README.md)
+[Original 129 attempts](results/README.md) · [Protocol](docs/protocol.md) · [Data guide](docs/data.md) · [Offline article and build instructions](blog/README.md)
 
 | Victorian London | Japanese mountain village | Coastal sunset |
 |:---:|:---:|:---:|
@@ -47,6 +47,16 @@ be a poor estimate of future performance.
 - **Color.** All three 54 × 54 PPM sunsets passed. One of three passed at
   60 × 60. The two readable 1,024 × 1,024 PNGs both failed integrity checks.
 
+## Follow-up · A pelican in 36,884 characters
+
+[Inspect all 21 attempts](https://0x1da9430.github.io/native64/#pelican) · [Prompts, replies and file checks](followups/pelican/)
+
+All three 72 × 72 color pelicans passed the file checks. None of the
+three coastal scenes had passed at that size. At 96 × 96 one pelican
+passed, and at 288 × 288 one monochrome pelican passed. This follow-up
+used direct capture of the final text. It has its own records and leaves
+the original totals unchanged. Tool use remains **UNVERIFIED**.
+
 ## Reproduce the checks
 
 Use Python 3.12 and Pillow 13.0.0. From the repository root, create a virtual
@@ -57,6 +67,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/verify.py
+python scripts/verify_pelican.py
 python -m unittest discover -s tests -v
 python scripts/summarize.py
 git diff --exit-code -- results

@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent / 'experiments'
+PELICANS = HERE.parent / 'followups' / 'pelican'
 HTML = (HERE / 'index.html').read_text()
 DOWNLOADS = {
     'sunset-60.txt': EXP / 'p6_search/raw/015-3.txt',
@@ -24,8 +25,12 @@ def images(page):
     for item in page.locator('img').evaluate_all("""imgs => imgs.map(img =>
        [img.dataset.id, img.getAttribute('src'), img.alt, img.complete, img.naturalWidth])"""):
         key, src, alt, complete, size = item
-        study, name = key.split('/')
-        expected = (EXP / study / 'previews' / (name + '.png')).read_bytes()
+        if key:
+            study, name = key.split('/')
+            root = PELICANS if study == 'pelican' else EXP / study
+            expected = (root / 'previews' / (name + '.png')).read_bytes()
+        else:
+            expected = (PELICANS / 'diagnostics/pbm384_2-whitespace.png').read_bytes()
         assert complete and size and alt and src.startswith('data:image/png;base64,')
         assert base64.b64decode(src.split(',', 1)[1], validate=True) == expected
     assert page.locator('.stages tbody th').all_text_contents() == [
@@ -33,11 +38,11 @@ def images(page):
     assert page.locator('#notes a[download]').count() == 2
     assert page.locator('#code-license pre').text_content() == (HERE.parent/'LICENSE').read_text()
     assert page.locator('a[rel=license]').get_attribute('href') == 'https://creativecommons.org/licenses/by/4.0/'
-    assert page.locator('.story figure').count() == 14
-    assert page.locator('.story figure b').all_text_contents() == [f'Fig. {i}' for i in range(1, 15)]
+    assert page.locator('.story figure').count() == 17
+    assert page.locator('.story figure b').all_text_contents() == [f'Fig. {i}' for i in range(1, 18)]
     assert page.locator('.scene-chart tfoot td').all_text_contents() == ['5/12','1/12','4/12','1/12','4/12','0/12']
     assert page.locator('.scene-print').count() == 6
-    assert page.locator('.marks button').count() == 24
+    assert page.locator('#complex-scenes .marks button').count() == 24
     assert page.evaluate("""() => [...document.querySelectorAll('[aria-describedby]')].every(el =>
         document.getElementById(el.getAttribute('aria-describedby')))""")
     assert page.locator('.chart tbody .dot').count() == 18
@@ -53,6 +58,17 @@ def downloads(page):
         with page.expect_download(timeout=5000) as event:
             link.click()
         assert event.value.suggested_filename == name
+        if name == 'native64-pelican-21.json':
+            rows = json.loads(event.value.path().read_bytes())
+            assert len(rows) == 21
+            for row in rows:
+                key = row['id']
+                assert row['audit'] == 'UNVERIFIED'
+                for field, folder, stem in [('prompt','prompts',key.split('_')[0]), ('transcript','raw',key)]:
+                    data = (PELICANS / folder / (stem + '.txt')).read_bytes()
+                    assert data == row[field].encode()
+                    assert hashlib.sha256(data).hexdigest() == row[field + '_sha256']
+            continue
         if name == 'native64-replies.json':
             rows = json.loads(event.value.path().read_bytes())
             assert len(rows) == 129 and sum(r['transcript'] is None for r in rows) == 6
@@ -154,10 +170,10 @@ def scenes(page):
         for r in group['attempts']:
             archive[study+'/'+r['id']] = r
     page.set_viewport_size({'width': 461, 'height': 768})
-    page.locator('.lead a').click()
+    page.locator('.lead a[href="#complex-scenes"]').click()
     assert page.evaluate('location.hash') == '#complex-scenes'
     dialog = page.locator('#trial')
-    marks = page.locator('.marks button')
+    marks = page.locator('#complex-scenes .marks button')
     assert marks.evaluate_all('items => items.map(i => i.dataset.trial)') == [
         f'scenes{size}/{task:03d}-{i}' for task in range(18,22)
         for size in (192,384) for i in (1,2,3)]
@@ -179,9 +195,11 @@ def scenes(page):
             assert page.locator('#trial-picture img').get_attribute('data-id') == key
         links = dialog.locator('a[download]').all()
         assert len(links) == int(bool(validation)) + int(bool(validation.get('decoder_success')))
+        if page.locator('#trial-picture img').count():
+            page.wait_for_selector('#save-image:enabled')
         for link in links:
             with page.expect_download() as event:
-                link.click()
+                link.click(delay=75)
             filename = event.value.suggested_filename
             ext = Path(filename).suffix
             assert filename == f"pbm-{trial['size']}-{name}{ext}"
@@ -201,6 +219,48 @@ def scenes(page):
             assert dialog.evaluate('d => d.scrollWidth <= d.clientWidth')
             dialog.get_by_role('button', name='Close trial').click()
             assert dialog.is_hidden() and button.evaluate('b => document.activeElement === b')
+
+
+def pelicans(page):
+    rows = json.loads((PELICANS / 'manifest.json').read_bytes())
+    page.locator('.update-link a').click()
+    assert page.evaluate('location.hash') == '#pelican'
+    page.set_viewport_size({'width': 360, 'height': 780})
+    marks = page.locator('#pelican .marks button')
+    assert marks.count() == 21
+    assert page.locator('#pelican .mark.pass').count() == 9
+    assert page.locator('#pelican td:last-child').all_text_contents() == [
+        '0/3','1/3','0/3','2/3','2/3','3/3','1/3']
+    for r, button in zip(rows, marks.all(), strict=True):
+        key = r['key']
+        assert button.get_attribute('data-trial') == 'pelican/' + key
+        button.tap()
+        assert page.locator('#trial').is_visible()
+        assert page.locator('#trial').evaluate('el => el.scrollWidth <= el.clientWidth')
+        assert page.locator('#trial-picture img').count() == int(r['valid'])
+        assert page.locator('#share-panel').is_visible() == r['valid']
+        assert page.locator('#trial-verdict').inner_text() == ('Valid file' if r['valid'] else
+               'Invalid header' if r['canonical'] else 'Base64 failed')
+        assert page.locator('#trial-prompt').text_content() == (PELICANS/'prompts'/(r['group']+'.txt')).read_text()
+        raw = (PELICANS/'raw'/(key+'.txt')).read_bytes()
+        assert page.locator('#trial-text pre').text_content().encode() == raw
+        links = page.locator('#trial-files a').all()
+        assert len(links) == 1 + int(r['valid'])
+        if page.locator('#trial-picture img').count():
+            page.wait_for_selector('#save-image:enabled')
+        for link in links:
+            with page.expect_download() as event:
+                link.click(delay=75)
+            ext = Path(event.value.suggested_filename).suffix
+            assert event.value.suggested_filename == 'pelican-' + key + ext
+            assert ext in ('.txt', '.' + r['fmt'].lower())
+            expected = raw if ext == '.txt' else (PELICANS/'decoded'/(key+ext)).read_bytes()
+            assert event.value.path().read_bytes() == expected
+        page.keyboard.press('Escape')
+    page.locator('#pelican-space summary').click()
+    assert page.locator('#pelican-space img').is_visible()
+    raw = (PELICANS/'raw/pbm384_2.txt').read_text()
+    assert page.locator('#pelican-space code').text_content() == raw[10638:10663]
 
 
 def widths(page):
@@ -248,6 +308,7 @@ def test():
                 downloads(page)
                 pixel_pair(page)
                 scenes(page)
+                pelicans(page)
                 widths(page)
                 copy_python(page)
             else:
@@ -255,12 +316,12 @@ def test():
                 assert page.locator('#copy-python').is_hidden()
                 assert page.locator('.actual img').is_visible()
                 assert page.locator('#decoded').is_hidden()
-                assert page.locator('[data-trial]:disabled').count() == 30
+                assert page.locator('[data-trial]:disabled').count() == 51
                 assert page.locator('.inspect-hint:visible').count() == 0
             page.close()
         browser.close()
         assert not errors and not calls, (errors, calls)
-    print('OK: 16 viewport widths, 24 scene records, downloads, archive images, canvas pixels, camera, touch, JS off, no network.')
+    print('OK: 16 viewport widths, 24 scene records, 21 pelican records, downloads, archive images, canvas pixels, camera, touch, JS off, no network.')
 
 
 if __name__ == '__main__':
