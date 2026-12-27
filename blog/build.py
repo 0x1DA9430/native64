@@ -321,6 +321,7 @@ def share_fields(rows, article_url):
         shareData=json.dumps(items, ensure_ascii=False).replace('<', r'\u003c'),
         cover=uri(HERE/'og.png','image/png'),
         ogImage=html.escape(urljoin(article_url, 'og.png')),
+        canonical=f'<link rel="canonical" href="{html.escape(article_url)}">\n' if article_url else '',
         ogUrl=f'<meta property="og:url" content="{html.escape(article_url)}">' if article_url else '',
         ogTitle=html.escape(items['article']['title']),
         ogDescription=html.escape(items['article']['post']),

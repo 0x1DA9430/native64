@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="We asked a language model to write entire image files as Base64. Try the exact prompt, inspect the bytes and decode a real answer.">
-<title>$ogTitle</title>
+$canonical<title>$ogTitle</title>
 <meta property="og:type" content="article">
 <meta property="og:title" content="$ogTitle">
 <meta property="og:description" content="$ogDescription">
@@ -12,13 +12,13 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Can an LLM write an image file? A pixel sunset with a lighthouse and a yellow sail.">
+<meta property="og:image:alt" content="A black-and-white pixel cat framed by columns of Base64 characters.">
 $ogUrl
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="$ogTitle">
 <meta name="twitter:description" content="$ogDescription">
 <meta name="twitter:image" content="$ogImage">
-<meta name="twitter:image:alt" content="A 60 × 60 pixel sunset from a Base64 transcript, beside the title “Can an LLM write an image file?”">
+<meta name="twitter:image:alt" content="A black-and-white pixel cat framed by columns of Base64 characters.">
 <style>$style</style>
 </head>
 <body id="top">
@@ -50,7 +50,7 @@ $ogUrl
 <section id="setup">
 <h2>What we gave the model</h2>
 <p>Each time, we asked for a single string of Base64, a way of writing binary data as ordinary text. Decoding that string had to give us the entire image file, ready to open.</p>
-<p>We requested GPT-6.3 Astra with <code>xhigh</code> reasoning. Each attempt started in a fresh context with no earlier answers. We banned tools in the prompt, gave no examples or feedback and allowed one submission. The platform left tools available, so we can’t independently verify that the model worked unaided.</p>
+<p>We requested GPT-6.3 Astra. Each attempt started in a fresh context with no earlier answers. We banned tools in the prompt, gave no examples or feedback and allowed one submission. The platform left tools available, so we can’t independently verify that the model worked unaided.</p>
 <p>Take the camera from our first test. Here’s the exact description for trial 008-2.</p>
 <blockquote>$target</blockquote>
 <p>We asked for a 48 × 48 black-and-white image in binary PBM, a format simple enough to explain in one paragraph. The first nine bytes are <code>P4\n48 48\n</code>, with a line break at each <code>\n</code>. Then come 48 rows of pixels. Each bit encodes one pixel, black for 1 and white for 0. Read each byte from its highest bit to its lowest.</p>
@@ -134,7 +134,7 @@ with Image.open("camera.pbm") as im:
 <h2>How much fits in black and white?</h2>
 <p>Here’s what we asked for in London.</p>
 <blockquote>$londonTarget</blockquote>
-<p>We also asked for a Japanese mountain village, a coastal sunset and a medieval castle. We tried each scene three times at 384 × 384, then three more times at 192 × 192. We kept the descriptions and scoring checklists identical. Only the dimensions, byte counts and expected reply length changed in the prompts.</p>
+<p>We also asked for a Japanese mountain village, a coastal sunset and a medieval castle. We tried each scene three times each at 192 × 192 and 384 × 384. We kept the descriptions and scoring checklists identical. Only the dimensions, byte counts and expected reply length changed in the prompts.</p>
 <p>At 384, the only picture we could open was the castle. At 192, <strong>all four scenes produced a readable picture</strong>. Here are the four files that also passed the format checks.</p>
 <figure class="scene-plate">
   <div class="scene-grid">$scenePrints</div>
@@ -205,8 +205,8 @@ with Image.open("camera.pbm") as im:
     </div>
     <figcaption><b>Fig. 9</b><span id="caption9">Uncompressed PPM at two sizes. Both files passed. Look for a small boat on either side of the yellow sail.</span></figcaption></figure>
 <p>At 24 pixels all three files passed, but the reviewer could only identify eight of the nine requested features. The two dark marks near the horizon could be boats. Calling them fishing boats felt like a stretch. At 48 pixels the reviewer counted the small cabins and upright poles in the right image as enough evidence. That’s a subjective call you can disagree with without changing the file scores.</p>
-<h3>How we picked the next size</h3>
-<p>At 96 pixels we needed 36,884 characters. All three stored replies contained spaces. We had a passing size at 48 and a failing one at 96, so we tested the midpoint. If at least two of three files passed, we moved up. Otherwise we moved down. That gave us 72, then 60, then 54.</p>
+<h3>The same coastline at six resolutions</h3>
+<p>At 60 pixels, one file passed all nine visual checks. At 72 pixels, one reply decoded to 15,553 bytes, 12 short of the required length. The other two failed decoding. At 96 pixels we needed 36,884 characters. All three stored replies contained spaces.</p>
 <figure class="chart">
     <table aria-describedby="caption10">
      <thead><tr><th scope="col">Size</th><th scope="col">Chars</th><th scope="col">Trials</th><th scope="col">Valid</th><th scope="col">All nine</th></tr></thead>
@@ -276,7 +276,7 @@ with Image.open("camera.pbm") as im:
 <h2>What we’d change next time</h2>
 <p>We know we made at least one copying mistake. On the first 192 × 192 castle attempt, the coordinator copied an extra <code>E</code> at character 81. All 50 spot checks across the smaller scene test matched. They covered only 2.6% of the saved bytes and missed that character. We kept the first transcript for scoring. We don’t know whether the original would have passed.</p>
 <p>We also don’t know where the three extra bytes in the 60 × 60 sunset came from. Hashing preserves a record of what we saved, but it can’t tell us whether we copied it correctly.</p>
-<p>That matters for the search. One more valid file at 60 would have sent us <em>up</em> to 66 instead of down to 54. With three attempts per size and an uncertain transcription step, 54–60 is where this particular search stopped. We haven’t established a resolution limit.</p>
+<p>With only three attempts per size, a single transcription error could change the pass rate by 33 percentage points. We haven’t established a resolution limit.</p>
 <p>For a rerun we’d capture the response bytes directly, disable tools in the runtime and run more trials with the resolutions in random order. We’d also have people describe the images before showing them the prompt. It’s remarkably easy to see two fishing boats once you know to look for them.</p>
 <div class="coda"><span class="actual">[[p6_search/015-3|The sunset at native resolution]]</span>
 <p><span id="decoded" hidden>Your browser decoded this thumbnail directly from the <a href="#text60">14,420-character reply</a>. </span>The first 16 characters are <code>$first</code>. The entire scene fits in these 3,600 pixels.</p></div>

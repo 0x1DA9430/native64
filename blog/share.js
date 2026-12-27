@@ -224,6 +224,7 @@
     if (event.target === dialog) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    if (dialog.open) return; // Ignore a queued close event after reopening.
     current = null;
     field('picture').replaceChildren();
     field('files').replaceChildren();
