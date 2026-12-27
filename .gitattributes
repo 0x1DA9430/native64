@@ -7,3 +7,5 @@ experiments/**/transcription/*.txt -text -diff
 *.pbm binary
 *.ppm binary
 blog/index.html -diff linguist-generated
+followups/pelican/raw/*.txt -text -diff
+followups/pelican/prompts/*.txt -text

@@ -3,6 +3,7 @@ PYTHON ?= python3
 .PHONY: verify check article browser
 verify:
 	$(PYTHON) scripts/verify.py
+	$(PYTHON) scripts/verify_pelican.py
 	$(PYTHON) -m unittest discover -s tests -v
 
 article:
